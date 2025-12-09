@@ -1,0 +1,4 @@
+deaddev-bitmask provides CMake targets:
+
+    find_package(deaddev-bitmask CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE deaddev::bitmask)

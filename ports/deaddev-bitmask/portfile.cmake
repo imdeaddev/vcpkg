@@ -1,0 +1,35 @@
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
+set(DEADDEV_CMAKE_PACKAGE_NAME DeadDevBitmask)
+
+vcpkg_from_github(
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO imdeaddev/bitmask
+    REF "v${VERSION}"
+    SHA512 41d2941a6e134047867d667e4a374c7489b08da54dd47f173fb5f1f3786b79f60a3f58f9b09249be9d320ae31c818f53d88099f01e3dbcba6f4d2249c215f658
+    HEAD_REF main
+)
+
+vcpkg_cmake_configure(
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DDEADDEV_BITMASK_BUILD_EXAMPLES=OFF
+        -DDEADDEV_BITMASK_BUILD_TESTS=OFF
+        -DDEADDEV_BITMASK_INSTALL=ON
+        -DDEADDEV_BITMASK_GENERATE_DOCS=OFF
+)
+
+vcpkg_cmake_install()
+
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/${DEADDEV_CMAKE_PACKAGE_NAME}")
+
+file(CONFIGURE 
+    OUTPUT "${CURRENT_PACKAGES_DIR}/share/${PORT}/${PORT}-config.cmake"    
+    CONTENT "include(\"\${CMAKE_CURRENT_LIST_DIR}/@DEADDEV_CMAKE_PACKAGE_NAME@Config.cmake\")" @ONLY)
+
+file(REMOVE_RECURSE 
+    "${CURRENT_PACKAGES_DIR}/debug/"
+    "${CURRENT_PACKAGES_DIR}/lib/")
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
